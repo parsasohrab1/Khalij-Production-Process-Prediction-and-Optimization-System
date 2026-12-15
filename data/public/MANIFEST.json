@@ -1,0 +1,40 @@
+{
+  "downloaded_at_utc": "2026-12-15T06:50:20Z",
+  "purpose": "Maturity level 5 public-data soft-sensor validation (not PE melt-index / grade transition).",
+  "datasets": [
+    {
+      "id": "debutanizer_fortuna",
+      "description": "Debutanizer column soft-sensor benchmark: 7 process inputs + butane content (y). Real plant extract published with Fortuna et al. soft-sensor book.",
+      "n_samples": 2394,
+      "variables": ["u1", "u2", "u3", "u4", "u5", "u6", "u7", "y"],
+      "target": "y",
+      "target_meaning": "Butane content in debutanizer bottoms (normalized in source archive)",
+      "primary_source_url": "https://home.isr.uc.pt/~fasouza/debutanizer_fortuna_dataset.zip",
+      "source_page": "https://home.isr.uc.pt/~fasouza/datasets.html",
+      "files": {
+        "zip_sha256": "f8cd1e3c2f58f0e87ce2c78e90764efabffa3ce1231e8e1fc97367e2e8636fc0",
+        "mat": "debutanizer.mat",
+        "mat_sha256": "3052bff7c78709f803faa5b0328c5be0c77b323832ee613f9f66407c219c5186",
+        "csv_from_mat": "debutanizer_fortuna.csv",
+        "csv_from_mat_sha256": "f7eaf057d971b9653474401c91d5eab81bac811d65a9bd84e73fd9b779d96ccd"
+      },
+      "licence_notes": "Distributed by Francisco Souza (ISR) for research soft-sensor studies; cite Fortuna et al. (2007) Soft Sensors for Monitoring and Control of Industrial Processes (Springer) and Fortuna et al. (2005) Control Engineering Practice soft-sensor paper. No commercial redistribution claim; research use as published on the source page.",
+      "citation": "L. Fortuna, S. Graziani, A. Rizzo, M. G. Xibilia. Soft Sensors for Monitoring and Control of Industrial Processes. Springer, 2007."
+    },
+    {
+      "id": "sru_induts_mirror",
+      "description": "Sulfur Recovery Unit (SRU) soft-sensor series used as an external process unit (H2S/SO2 targets). Mirror CSV of the classic Fortuna SRU benchmark via InduTS-SS public repo.",
+      "n_samples": 10081,
+      "target": "SO2",
+      "primary_source_url": "https://raw.githubusercontent.com/YuAn-06/Industrial-Time-Series-Soft-Sensor/main/data/SRU/SRU_data.csv",
+      "upstream_benchmark": "Fortuna et al. SRU soft-sensor data (paired historically with debutanizer archive)",
+      "files": {
+        "csv": "SRU_data.csv",
+        "csv_sha256": "3b539582b630bb577b5cbb26be65d73be5258468b170414fe587e62f4ab2f58c"
+      },
+      "licence_notes": "Public research mirror; cite Fortuna et al. (2007) for the SRU soft-sensor benchmark. Used here only as an external unit for the same evaluation protocol (not PE/polymer grades).",
+      "citation": "L. Fortuna, S. Graziani, A. Rizzo, M. G. Xibilia. Soft Sensors for Monitoring and Control of Industrial Processes. Springer, 2007."
+    }
+  ],
+  "explicit_non_overlap": "This study does not use polyethylene melt-index, PE grade transition, or client polymer lab assays (mutex vs srmg-melt-index)."
+}

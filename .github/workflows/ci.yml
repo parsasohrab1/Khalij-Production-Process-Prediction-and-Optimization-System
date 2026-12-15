@@ -19,12 +19,17 @@ jobs:
       - name: Install lint tools
         run: pip install ruff==0.5.0
 
-      - name: Ruff lint (shared + services)
-        run: ruff check shared services data
+      - name: Ruff lint (shared + services + validation)
+        run: ruff check shared services data validation tests/test_soft_sensor_validation.py
 
       - name: Byte-compile syntax check
         run: |
           python -m py_compile $(git ls-files '*.py')
+
+      - name: Soft-sensor maturity level 5 unit tests
+        run: |
+          pip install -r validation/requirements.txt
+          python tests/test_soft_sensor_validation.py
 
   validate-compose:
     runs-on: ubuntu-latest

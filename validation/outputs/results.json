@@ -1,0 +1,340 @@
+{
+  "study": "soft_sensor_conformal_public_process",
+  "maturity_level": 5,
+  "generated_at_utc": "2026-12-15T06:52:41Z",
+  "claims_boundary": {
+    "includes": [
+      "Offline soft-sensor prediction on public debutanizer butane content",
+      "Split conformal prediction intervals with reported empirical coverage",
+      "External-unit replication on public SRU SO2 soft-sensor series"
+    ],
+    "excludes": [
+      "Plant DCS closed-loop control",
+      "Client petrochemical deployment claims",
+      "Polyethylene melt-index / PE grade-transition soft sensing (mutex: srmg-melt-index)"
+    ]
+  },
+  "data_manifest": {
+    "downloaded_at_utc": "2026-12-15T06:50:20Z",
+    "purpose": "Maturity level 5 public-data soft-sensor validation (not PE melt-index / grade transition).",
+    "datasets": [
+      {
+        "id": "debutanizer_fortuna",
+        "description": "Debutanizer column soft-sensor benchmark: 7 process inputs + butane content (y). Real plant extract published with Fortuna et al. soft-sensor book.",
+        "n_samples": 2394,
+        "variables": [
+          "u1",
+          "u2",
+          "u3",
+          "u4",
+          "u5",
+          "u6",
+          "u7",
+          "y"
+        ],
+        "target": "y",
+        "target_meaning": "Butane content in debutanizer bottoms (normalized in source archive)",
+        "primary_source_url": "https://home.isr.uc.pt/~fasouza/debutanizer_fortuna_dataset.zip",
+        "source_page": "https://home.isr.uc.pt/~fasouza/datasets.html",
+        "files": {
+          "zip_sha256": "f8cd1e3c2f58f0e87ce2c78e90764efabffa3ce1231e8e1fc97367e2e8636fc0",
+          "mat": "debutanizer.mat",
+          "mat_sha256": "3052bff7c78709f803faa5b0328c5be0c77b323832ee613f9f66407c219c5186",
+          "csv_from_mat": "debutanizer_fortuna.csv",
+          "csv_from_mat_sha256": "f7eaf057d971b9653474401c91d5eab81bac811d65a9bd84e73fd9b779d96ccd"
+        },
+        "licence_notes": "Distributed by Francisco Souza (ISR) for research soft-sensor studies; cite Fortuna et al. (2007) Soft Sensors for Monitoring and Control of Industrial Processes (Springer) and Fortuna et al. (2005) Control Engineering Practice soft-sensor paper. No commercial redistribution claim; research use as published on the source page.",
+        "citation": "L. Fortuna, S. Graziani, A. Rizzo, M. G. Xibilia. Soft Sensors for Monitoring and Control of Industrial Processes. Springer, 2007."
+      },
+      {
+        "id": "sru_induts_mirror",
+        "description": "Sulfur Recovery Unit (SRU) soft-sensor series used as an external process unit (H2S/SO2 targets). Mirror CSV of the classic Fortuna SRU benchmark via InduTS-SS public repo.",
+        "n_samples": 10081,
+        "target": "SO2",
+        "primary_source_url": "https://raw.githubusercontent.com/YuAn-06/Industrial-Time-Series-Soft-Sensor/main/data/SRU/SRU_data.csv",
+        "upstream_benchmark": "Fortuna et al. SRU soft-sensor data (paired historically with debutanizer archive)",
+        "files": {
+          "csv": "SRU_data.csv",
+          "csv_sha256": "3b539582b630bb577b5cbb26be65d73be5258468b170414fe587e62f4ab2f58c"
+        },
+        "licence_notes": "Public research mirror; cite Fortuna et al. (2007) for the SRU soft-sensor benchmark. Used here only as an external unit for the same evaluation protocol (not PE/polymer grades).",
+        "citation": "L. Fortuna, S. Graziani, A. Rizzo, M. G. Xibilia. Soft Sensors for Monitoring and Control of Industrial Processes. Springer, 2007."
+      }
+    ],
+    "explicit_non_overlap": "This study does not use polyethylene melt-index, PE grade transition, or client polymer lab assays (mutex vs srmg-melt-index)."
+  },
+  "protocol": {
+    "lags": 12,
+    "split": "temporal 60% train / 20% calibration / 20% test",
+    "conformal": "split absolute-residual, alpha=0.1 (nominal 90%)",
+    "baselines": [
+      "train_mean",
+      "ridge",
+      "pls",
+      "xgboost"
+    ],
+    "random_seed": 42
+  },
+  "primary_debutanizer": {
+    "unit_id": "debutanizer",
+    "target": "butane_content_y",
+    "n_raw": 2394,
+    "n_after_lags": 2382,
+    "n_features_raw": 7,
+    "n_features_lagged": 91,
+    "n_lags": 12,
+    "feature_names_raw": [
+      "u1",
+      "u2",
+      "u3",
+      "u4",
+      "u5",
+      "u6",
+      "u7"
+    ],
+    "split": {
+      "scheme": "temporal_60_20_20_no_shuffle",
+      "n_train": 1429,
+      "n_calibration": 476,
+      "n_test": 477
+    },
+    "models": {
+      "train_mean": {
+        "point_metrics": {
+          "mae": 0.16509679772506144,
+          "rmse": 0.20628641102584958,
+          "r2": -0.03827583316985428,
+          "n": 477
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.2057109066701059,
+          "ci95_low": 0.19190741413037585,
+          "ci95_high": 0.22073328185684046,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.19529731436738978,
+          "empirical_coverage": 0.6037735849056604,
+          "mean_interval_width": 0.3905946287347796,
+          "coverage_gap": -0.29622641509433967
+        }
+      },
+      "ridge": {
+        "point_metrics": {
+          "mae": 0.1263762904917342,
+          "rmse": 0.15762106594717287,
+          "r2": 0.393822201979217,
+          "n": 477
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.15752791357988655,
+          "ci95_low": 0.1489582451690391,
+          "ci95_high": 0.16708541608301353,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.1727167510790088,
+          "empirical_coverage": 0.6855345911949685,
+          "mean_interval_width": 0.34543350215801755,
+          "coverage_gap": -0.2144654088050315
+        }
+      },
+      "pls": {
+        "point_metrics": {
+          "mae": 0.13073787320707295,
+          "rmse": 0.1609304684162111,
+          "r2": 0.3681004353709528,
+          "n": 477
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.1608400676411004,
+          "ci95_low": 0.15256232856398672,
+          "ci95_high": 0.1691484322840049,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.18229665616906443,
+          "empirical_coverage": 0.6771488469601677,
+          "mean_interval_width": 0.36459331233812886,
+          "coverage_gap": -0.22285115303983227
+        }
+      },
+      "xgboost": {
+        "point_metrics": {
+          "mae": 0.1309652549220236,
+          "rmse": 0.16283732549697374,
+          "r2": 0.3530370254300391,
+          "n": 477
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.16254171773191048,
+          "ci95_low": 0.15277907140149954,
+          "ci95_high": 0.1731254152752976,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.17019203761558532,
+          "empirical_coverage": 0.649895178197065,
+          "mean_interval_width": 0.3403840752311707,
+          "coverage_gap": -0.25010482180293503
+        }
+      }
+    },
+    "best_model_by_test_rmse": "ridge",
+    "figures": {
+      "parity": "figures/fig1_debutanizer_parity.png",
+      "timeseries": "figures/fig2_debutanizer_timeseries.png",
+      "baselines": "figures/fig3_debutanizer_baselines.png"
+    }
+  },
+  "external_sru": {
+    "unit_id": "sru_external",
+    "target": "SO2",
+    "n_raw": 10081,
+    "n_after_lags": 10069,
+    "n_features_raw": 5,
+    "n_features_lagged": 65,
+    "n_lags": 12,
+    "feature_names_raw": [
+      "x_1",
+      "x_2",
+      "x_3",
+      "x_4",
+      "x_5"
+    ],
+    "split": {
+      "scheme": "temporal_60_20_20_no_shuffle",
+      "n_train": 6041,
+      "n_calibration": 2013,
+      "n_test": 2015
+    },
+    "models": {
+      "train_mean": {
+        "point_metrics": {
+          "mae": 0.04174673818183069,
+          "rmse": 0.05795640115731268,
+          "r2": -0.00411620640312127,
+          "n": 2015
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.05796716799180619,
+          "ci95_low": 0.055499036162036754,
+          "ci95_high": 0.060508411988679046,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.07514191492418473,
+          "empirical_coverage": 0.8406947890818859,
+          "mean_interval_width": 0.15028382984836952,
+          "coverage_gap": -0.05930521091811414
+        }
+      },
+      "ridge": {
+        "point_metrics": {
+          "mae": 0.01935529801033678,
+          "rmse": 0.024938631178442996,
+          "r2": 0.8140798839377746,
+          "n": 2015
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.024917714297208165,
+          "ci95_low": 0.023981696508856166,
+          "ci95_high": 0.02594170987847799,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.03582410365828215,
+          "empirical_coverage": 0.8699751861042183,
+          "mean_interval_width": 0.0716482073165643,
+          "coverage_gap": -0.03002481389578171
+        }
+      },
+      "pls": {
+        "point_metrics": {
+          "mae": 0.043168264002046215,
+          "rmse": 0.05820163515938438,
+          "r2": -0.012631725047682174,
+          "n": 2015
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.058181971194035766,
+          "ci95_low": 0.0564128587890999,
+          "ci95_high": 0.060149412743594796,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.053531013561143204,
+          "empirical_coverage": 0.7012406947890819,
+          "mean_interval_width": 0.10706202712228641,
+          "coverage_gap": -0.1987593052109181
+        }
+      },
+      "xgboost": {
+        "point_metrics": {
+          "mae": 0.047188835929989084,
+          "rmse": 0.05817213630982485,
+          "r2": -0.011605502989704197,
+          "n": 2015
+        },
+        "rmse_bootstrap_ci95": {
+          "mean": 0.058220176337151985,
+          "ci95_low": 0.05656616470897824,
+          "ci95_high": 0.05994520712147782,
+          "n_boot": 500
+        },
+        "conformal": {
+          "alpha": 0.1,
+          "nominal_coverage": 0.9,
+          "qhat": 0.06846906694135665,
+          "empirical_coverage": 0.7270471464019851,
+          "mean_interval_width": 0.13693813388271334,
+          "coverage_gap": -0.17295285359801493
+        }
+      }
+    },
+    "best_model_by_test_rmse": "ridge",
+    "figures": {
+      "parity": "figures/fig4_sru_parity.png",
+      "timeseries": "figures/fig5_sru_timeseries.png",
+      "baselines": "figures/fig6_sru_baselines.png"
+    }
+  },
+  "headline": {
+    "debutanizer_best_model": "ridge",
+    "debutanizer_test_rmse": 0.15762106594717287,
+    "debutanizer_test_mae": 0.1263762904917342,
+    "debutanizer_test_r2": 0.393822201979217,
+    "debutanizer_rmse_ci95": {
+      "mean": 0.15752791357988655,
+      "ci95_low": 0.1489582451690391,
+      "ci95_high": 0.16708541608301353,
+      "n_boot": 500
+    },
+    "debutanizer_coverage": 0.6855345911949685,
+    "debutanizer_mean_width": 0.34543350215801755,
+    "sru_best_model": "ridge",
+    "sru_test_rmse": 0.024938631178442996,
+    "sru_test_r2": 0.8140798839377746,
+    "sru_rmse_ci95": {
+      "mean": 0.024917714297208165,
+      "ci95_low": 0.023981696508856166,
+      "ci95_high": 0.02594170987847799,
+      "n_boot": 500
+    },
+    "sru_coverage": 0.8699751861042183
+  }
+}

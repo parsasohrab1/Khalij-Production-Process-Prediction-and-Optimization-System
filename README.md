@@ -3,6 +3,42 @@ For the product **"Predictive and Optimizing System for Production Processes"** 
 
 ---
 
+## Maturity level 5 evidence
+
+Validated **offline soft-sensor + split conformal intervals** on **real public process data** (not synthetic substitution, not plant closed-loop control, not polyethylene melt-index / PE grade transitions).
+
+### Data
+| Dataset | Role | Source | Licence / use | Checksum (SHA-256) | Downloaded (UTC) |
+|---|---|---|---|---|---|
+| Debutanizer column (`debutanizer.mat` → `debutanizer_fortuna.csv`, n=2394) | Primary soft-sensor (butane content) | https://home.isr.uc.pt/~fasouza/debutanizer_fortuna_dataset.zip | Research distribution; cite Fortuna et al. (2007) | `mat` `3052bff7…5186` | 2026-12-15T06:50:20Z |
+| Sulfur Recovery Unit (`SRU_data.csv`, n=10081) | External unit (SO2 soft-sensor protocol) | https://raw.githubusercontent.com/YuAn-06/Industrial-Time-Series-Soft-Sensor/main/data/SRU/SRU_data.csv | Public research mirror of Fortuna SRU benchmark | `3b539582…f58c` | 2026-12-15T06:50:20Z |
+
+Full provenance: [`data/public/MANIFEST.json`](data/public/MANIFEST.json).
+
+### How to reproduce (one command)
+```bash
+pip install -r validation/requirements.txt
+./scripts/run_maturity5.sh
+# equivalent: python3 -m validation.run_eval && python3 tests/test_soft_sensor_validation.py
+```
+Outputs: [`validation/outputs/results.json`](validation/outputs/results.json), [`results.json`](results.json), figures under [`validation/outputs/figures/`](validation/outputs/figures/).
+
+### Headline results (from `results.json`, real run)
+- **Debutanizer (temporal hold-out):** best model **ridge**, test RMSE **0.158** (bootstrap 95% CI **0.149–0.167**), R² **0.394**, empirical 90%-interval coverage **0.686** (under-coverage vs nominal 0.90 — reported honestly).
+- **SRU external unit (same protocol):** best model **ridge**, test RMSE **0.025** (CI **0.024–0.026**), R² **0.814**, coverage **0.870**.
+- Baselines: train-mean, ridge, PLS, XGBoost; features = contemporary + 12 lagged process inputs (no lab-assay / melt-index targets).
+
+### Limits (do not over-claim)
+- Offline software study only — **no** DCS closed-loop control, **no** client plant deployment, **no** PE melt-index / grade-transition claims (mutex with `srmg-melt-index`).
+- Debutanizer conformal coverage falls short of the nominal 90% on the late temporal segment (distribution shift).
+- Public archives are normalized process extracts; they are not a substitute for site-specific commissioning data.
+
+### Tests
+- `python3 tests/test_soft_sensor_validation.py` — data load, temporal split integrity, conformal helpers, manifest presence.
+- Existing phase scripts under `scripts/test_phase*.py` cover the microservice stack (may require optional deps such as MLflow).
+
+---
+
 ## 🏗️ Implemented Infrastructure
 
 Based on the technical architecture in section 5 of this document, the complete project infrastructure is implemented as a set of FastAPI microservices together with all required data services (InfluxDB, PostgreSQL, Redis, Kafka, MLflow) via Docker Compose.
