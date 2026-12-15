@@ -54,7 +54,7 @@ jobs:
 
       - name: Validate K8s manifests (phase 9)
         run: |
-          pip install PyYAML==6.0.2
+          pip install PyYAML==6.0.2 fastapi==0.115.0 pydantic==2.9.2 pydantic-settings==2.5.2 starlette==0.38.6 typing-extensions
           python scripts/test_phase9.py
           python scripts/test_phase10.py
           python scripts/pilot_readiness.py
