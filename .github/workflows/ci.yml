@@ -19,12 +19,17 @@ jobs:
       - name: Install lint tools
         run: pip install ruff==0.5.0
 
-      - name: Ruff lint (shared + services)
-        run: ruff check shared services data
+      - name: Ruff lint (shared + services + validation)
+        run: ruff check shared services data validation tests/test_soft_sensor_validation.py
 
       - name: Byte-compile syntax check
         run: |
           python -m py_compile $(git ls-files '*.py')
+
+      - name: Soft-sensor maturity level 5 unit tests
+        run: |
+          pip install -r validation/requirements.txt
+          python tests/test_soft_sensor_validation.py
 
   validate-compose:
     runs-on: ubuntu-latest
@@ -49,7 +54,7 @@ jobs:
 
       - name: Validate K8s manifests (phase 9)
         run: |
-          pip install PyYAML==6.0.2
+          pip install PyYAML==6.0.2 fastapi==0.115.0 pydantic==2.9.2 pydantic-settings==2.5.2 starlette==0.38.6 typing-extensions
           python scripts/test_phase9.py
           python scripts/test_phase10.py
           python scripts/pilot_readiness.py
